@@ -1,7 +1,7 @@
 ---
 app-id: org.netsurf_browser.NetSurf
 runtime: org.freedesktop.Platform
-runtime-version: "23.08"
+runtime-version: "25.08"
 sdk: org.freedesktop.Sdk
 command: netsurf-gtk3
 finish-args:
@@ -25,8 +25,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/vim/vim
-        tag: v8.2.0788
-        commit: deb17451edd65e2af1d155bce0886e856a716591
+        tag: v9.1.1863
+        commit: f22cedd75fa30e046e96ace4b2f54d8dca601ed2
     cleanup:
       - "*"
 
@@ -37,24 +37,41 @@ modules:
      - make install
     sources:
       - type: archive
-        url: https://cpan.metacpan.org/authors/id/G/GA/GAAS/HTML-Parser-3.72.tar.gz
-        sha256: ec28c7e1d9e67c45eca197077f7cdc41ead1bb4c538c7f02a3296a4bb92f608b
+        url: https://cpan.metacpan.org/authors/id/O/OA/OALDERS/HTML-Parser-3.83.tar.gz
+        sha256: 7278ce9791256132b26a71a5719451844704bb9674b58302c3486df43584f8c0
     post-install:
       - find /app/lib/perl5 -type f -exec chmod u+w {} \;
     cleanup:
       - "*"
+  
+  # gdk-pixbuf included with the Flatpak runtime doesn't support xpm,
+  # which is required by NetSurf
+  - name: gdk-pixbuf
+    buildsystem: meson
+    config-opts:
+     - -Dinstalled_tests=false
+     - -Dtests=false
+     - -Ddocumentation=false
+     - -Dman=false
+     - -Dglycin=disabled
+     - -Dandroid=disabled
+     - -Dothers=enabled # required for xpm support
+    sources:
+     - type: archive
+       url: https://gitlab.gnome.org/GNOME/gdk-pixbuf/-/archive/2.44.3/gdk-pixbuf-2.44.3.tar.gz
+       sha256: cc591e3949a95e2f7b50173c9373df8846648b15aa596d9e7ec7258381bfac0d
 
   - name: netsurf-gtk3
     buildsystem: simple
     build-commands:
+     - ls -al
      - make PREFIX=/app TARGET=gtk3 install
      - install -D org.netsurf_browser.NetSurf.metainfo.xml /app/share/metainfo/org.netsurf_browser.NetSurf.metainfo.xml
     sources:
-      - type: git
-        url: https://git.netsurf-browser.org/netsurf-all.git
-        tag: release/3.11
-        commit: 973ac82d7816f0b4621e6256defa998419dce1de
-        disable-shallow-clone: true
+      # git server appears to be broken
+      - type: archive
+        url: https://download.netsurf-browser.org/netsurf/releases/source-full/netsurf-all-3.11.tar.gz
+        sha256: 4dea880ff3c2f698bfd62c982b259340f9abcd7f67e6c8eb2b32c61f71644b7b
       - type: file
         path: org.netsurf_browser.NetSurf.metainfo.xml
       - type: file
